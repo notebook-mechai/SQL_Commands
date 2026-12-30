@@ -1,0 +1,39 @@
+Way one:
+----------------------------------------------
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN (SELECT tablename FROM pg_tables WHERE schemaname = 'public') LOOP
+        EXECUTE 'DROP TABLE IF EXISTS ' || quote_ident(r.tablename) || ' CASCADE';
+    END LOOP;
+END $$;
+
+
+
+DO $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN (SELECT tablename, schemaname FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema')) LOOP
+        EXECUTE format('DROP TABLE IF EXISTS %I.%I CASCADE', r.schemaname, r.tablename);
+    END LOOP;
+END $$;
+
+
+Way two:
+----------------------------------------------
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+
+
+way Three:
+----------------------------------------------
+SELECT 'DROP TABLE IF EXISTS "' || tablename || '" CASCADE;'
+FROM pg_tables
+WHERE schemaname = 'public';
+
+
+Way four:
+----------------------------------------------
+psql -U db_user -d db_name -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
